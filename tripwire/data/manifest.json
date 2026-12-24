@@ -61,10 +61,10 @@
       "viscosity": 0.001,
       "forcing_amplitude": 0.1,
       "forcing_phase": 0.0,
-      "n_trajectories": 16,
+      "n_trajectories": 160,
       "n_failed": 0,
       "shape": [
-        16,
+        160,
         201,
         64,
         64
@@ -73,13 +73,14 @@
       "t_final": 20.0,
       "warmup_time": 5.0,
       "grid": 64,
-      "generation_seconds": 45.20413961700001,
+      "generation_seconds": 421.5,
       "solver_seconds_per_recorded_step": 0.040682927123750046,
       "max_cfl": 0.01582762812762234,
       "enstrophy_mean": 0.3415144270379721,
       "enstrophy_std": 0.12364295412347846,
       "vorticity_absmax": 1.8436205822085123,
-      "file_mb": 48.197783
+      "file_mb": 482.1,
+      "note": "Enlarged from 16 to 160 after the first run: the achievable false-alarm granularity is 1/n_calib, so 16 nulls cannot represent a 0.1 target. See docs/04-build-journal.md section 8."
     },
     "test_R1": {
       "split": "test_R1",
@@ -174,7 +175,7 @@
     ],
     "calib": [
       "R1",
-      16
+      160
     ],
     "test_R1": [
       "R1",
