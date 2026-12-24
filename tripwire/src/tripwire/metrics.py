@@ -223,19 +223,33 @@ class TriggerEvaluation:
         return float(np.median(useful)) if useful.size else float("nan")
 
     def summary_row(self) -> dict:
-        return {
+        row = {
             "trigger": self.name,
             "target_far": self.target_far,
+            "threshold": float(self.threshold),
             "empirical_far": round(self.empirical_far, 3),
             "detection_rate": round(self.detection_rate, 3),
             "useful_detection_rate": round(self.useful_detection_rate, 3),
             "median_lead_steps": round(self.median_lead, 1),
             "median_useful_lead_steps": round(self.median_useful_lead, 1),
-            "auroc_h10": round(self.auroc_by_horizon.get(10, float("nan")), 3),
-            "ap_h10": round(self.ap_by_horizon.get(10, float("nan")), 3),
             "ms_per_step": round(self.seconds_per_step * 1000, 3),
             "n_failing": self.n_failing,
         }
+        # Every horizon is kept, not just h=10, so the detection curves can be
+        # plotted straight from the summary without re-running the benchmark.
+        for horizon, value in self.auroc_by_horizon.items():
+            row[f"auroc_h{horizon}"] = round(value, 3)
+        for horizon, value in self.ap_by_horizon.items():
+            row[f"ap_h{horizon}"] = round(value, 3)
+        row.setdefault("auroc_h10", round(self.auroc_by_horizon.get(10, float("nan")), 3))
+        row.setdefault("ap_h10", round(self.ap_by_horizon.get(10, float("nan")), 3))
+        # Lead-time quantiles: the distribution is often bimodal (either a long
+        # warning or none at all), so a median alone understates the spread.
+        finite = self.lead_times[np.isfinite(self.lead_times)]
+        useful = finite[finite > 0]
+        row["lead_p25"] = round(float(np.percentile(useful, 25)), 1) if useful.size else float("nan")
+        row["lead_p75"] = round(float(np.percentile(useful, 75)), 1) if useful.size else float("nan")
+        return row
 
 
 def _horizon_labels(onset: int, n_steps: int, horizon: int) -> np.ndarray:
