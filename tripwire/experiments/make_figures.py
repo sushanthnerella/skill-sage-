@@ -156,8 +156,9 @@ def fig2_trigger_traces(traces: dict, onset: int, out: Path) -> None:
     with different units can share one axis. This is a shape comparison -- does
     the signal rise before onset? -- not a magnitude comparison.
     """
-    fig, ax = plt.subplots(figsize=(10, 4.6))
+    fig, ax = plt.subplots(figsize=(10, 4.8))
     names = list(traces.keys())
+    endpoints: list[tuple[float, str, str]] = []
 
     for i, name in enumerate(names):
         series = np.asarray(traces[name], dtype=float)
@@ -170,19 +171,32 @@ def fig2_trigger_traces(traces: dict, onset: int, out: Path) -> None:
         steps = np.arange(1, len(norm) + 1)
         color = SERIES[i % len(SERIES)]
         ax.plot(steps, norm, color=color, zorder=3, alpha=0.95)
-        ax.annotate(name, xy=(steps[-1], norm[-1]), xytext=(4, 0),
-                    textcoords="offset points", color=color, fontsize=8,
-                    va="center", weight="bold")
+        endpoints.append((float(norm[-1]), name, color))
 
+    # Nudge end labels apart so they never overlap: walk them in order and
+    # push each at least `gap` above the previous one.
+    gap = 0.085
+    endpoints.sort(key=lambda t: t[0])
+    placed: list[float] = []
+    for value, _, _ in endpoints:
+        y = value if not placed else max(value, placed[-1] + gap)
+        placed.append(y)
+    for (value, name, color), y in zip(endpoints, placed):
+        ax.annotate(name, xy=(len(steps), y), xytext=(8, 0),
+                    textcoords="offset points", color=color, fontsize=8,
+                    va="center", weight="bold", annotation_clip=False)
+
+    top = max(placed) + 0.12 if placed else 1.3
     if onset >= 0:
         ax.axvline(onset, color=CRITICAL, linestyle="--", linewidth=1.5, zorder=4)
-        ax.annotate("failure onset", xy=(onset, 1.25), xytext=(6, 0),
+        ax.annotate("failure onset", xy=(onset, top - 0.04), xytext=(-6, 0),
                     textcoords="offset points", color=CRITICAL,
-                    fontsize=9, weight="bold")
+                    fontsize=9, weight="bold", ha="right")
 
     _style(ax, "rollout step", "trigger score (normalised to own range)",
            "Do the triggers rise before failure, or after?")
-    ax.set_xlim(0, len(steps) * 1.22)
+    ax.set_xlim(0, len(steps) * 1.26)
+    ax.set_ylim(-0.12, top)
     fig.tight_layout()
     fig.savefig(out / "fig2_trigger_traces.png", bbox_inches="tight")
     plt.close(fig)
@@ -271,24 +285,44 @@ def fig5_cost_vs_lead(rows: list[dict], surrogate_ms: float, out: Path) -> None:
         print("  (no finite lead times; skipping fig5)")
         return
 
-    fig, ax = plt.subplots(figsize=(8.5, 5))
+    fig, ax = plt.subplots(figsize=(9.5, 5.4))
+
+    # Marker area carries the useful-detection rate, and the rate is also
+    # printed next to each label. A long lead time measured on a quarter of
+    # trajectories is not comparable to the same lead on nearly all of them,
+    # and plotting lead alone would put an almost-useless detector in the
+    # most flattering corner of the chart.
+    rows = sorted(rows, key=lambda r: r["median_useful_lead_steps"])
+    placed: list[tuple[float, float]] = []
     for r in rows:
         x = max(r["ms_per_step"], 1e-3)
         y = r["median_useful_lead_steps"]
-        ax.scatter(x, y, s=90, color=SERIES[0], alpha=0.85,
-                   edgecolors=SURFACE, linewidths=2, zorder=3)
-        ax.annotate(r["trigger"], xy=(x, y), xytext=(9, 3),
-                    textcoords="offset points", fontsize=8.5, color=INK)
+        rate = r["useful_detection_rate"]
+        ax.scatter(x, y, s=60 + 320 * rate, color=SERIES[0],
+                   alpha=0.30 + 0.60 * rate, edgecolors=SURFACE,
+                   linewidths=2, zorder=3)
+
+        # Push the label down if it would land on one already placed.
+        dy = 4
+        for px, py in placed:
+            if abs(np.log10(x) - np.log10(px)) < 0.25 and abs(y - py) < 9:
+                dy = -14
+        placed.append((x, y))
+        ax.annotate(f"{r['trigger']}  ({rate:.0%} warned)", xy=(x, y),
+                    xytext=(13, dy), textcoords="offset points",
+                    fontsize=8.5, color=INK)
 
     ax.axvline(surrogate_ms, color=CRITICAL, linestyle="--", linewidth=1.2, zorder=2)
-    ax.annotate(f"surrogate step\n{surrogate_ms:.1f} ms", xy=(surrogate_ms, ax.get_ylim()[1]),
-                xytext=(6, -26), textcoords="offset points",
-                color=CRITICAL, fontsize=8, weight="bold")
+    ax.annotate(f"surrogate step {surrogate_ms:.1f} ms",
+                xy=(surrogate_ms, ax.get_ylim()[0]), xytext=(6, 14),
+                textcoords="offset points", color=CRITICAL, fontsize=8,
+                weight="bold", rotation=90)
 
     ax.set_xscale("log")
+    ax.set_xlim(right=ax.get_xlim()[1] * 3.2)
     _style(ax, "measured detector cost (ms per step, log scale)",
            "median useful lead time (steps)",
-           "What does the warning cost? Upper-left is better")
+           "What does the warning cost? Marker size = share of failures warned")
     fig.tight_layout()
     fig.savefig(out / "fig5_cost_vs_lead.png", bbox_inches="tight")
     plt.close(fig)
