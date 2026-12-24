@@ -158,7 +158,45 @@ against its own earlier output. 26/26 checks pass. The decisive ones:
   because triggers saturate in practice.
 - The onset rule rejects transient excursions and only fires on permanent ones.
 
-## 8. Environment notes
+## 8. The second dead end: the first results were wrong
+
+The first full benchmark run used 16 null trajectories for threshold
+calibration — 8 to fit, 8 to measure the realised false-alarm rate. It produced
+a clean, quotable headline: the two best triggers each caught 94% of failures.
+
+The limitation was noticed while writing it up rather than while running it.
+With 8 calibration trajectories the achievable false-alarm granularity is
+1/8 = 0.125, so a **0.1 target cannot be represented at all**. The measured
+false-alarm rates confirmed it: 0.25–0.375 against a 0.1 target. The thresholds
+were simply too permissive, and detection looked correspondingly good.
+
+Regenerating with 160 nulls (7 minutes of compute) and rerunning:
+
+| Trigger | 16 nulls | 160 nulls |
+|---|---|---|
+| `ensemble_spread` | 94% | 62.5% |
+| `residual_ema` | 94% | 50% |
+
+Empirical false-alarm rates improved from 0.25–0.375 to 0.075–0.225.
+
+**The 94% was an artifact of miscalibration**, and it would have been the
+headline number. This is now Finding 1 in the results rather than a footnote,
+because it generalises: every published claim in this area has the form "our
+trigger detects failure early," and none of the surveyed papers reports how its
+threshold was calibrated or on how much held-out null data. If 16 nulls inflate
+detection by 50%, those claims are not interpretable.
+
+The lesson is the same one as §3, in a different costume: the cheap rigour
+check — here, *is my false-alarm budget even representable at this sample
+size?* — pays for itself many times over, and is easiest to skip precisely when
+the results already look good.
+
+A residual overshoot remains (0.225 against 0.1 for the costliest triggers).
+The alarm rule uses 2-step persistence while calibration takes the highest
+level sustained for 2 steps, and the two are not exactly dual under a bounded
+sample. Recorded as an open item rather than quietly smoothed over.
+
+## 9. Environment notes
 
 - `download.pytorch.org` is blocked by the network policy; the PyPI fallback
   works and installs a CUDA build that runs fine on CPU.
@@ -168,7 +206,7 @@ against its own earlier output. 26/26 checks pass. The decisive ones:
   step, surrogate **5.8 ms** — a **6.2× speedup**, confirming the premise that
   makes surrogates interesting at all.
 
-## 9. Open items
+## 10. Open items
 
 - Only one PDE. Extending to Burgers and Kuramoto-Sivashinsky would span the
   diffusive → chaotic axis; APEBench is the natural vehicle, since like this

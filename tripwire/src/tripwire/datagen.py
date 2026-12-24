@@ -120,10 +120,18 @@ REGIMES: dict[str, RegimeSpec] = {
 # trajectories used only to calibrate each trigger's alarm threshold to a
 # common false-alarm rate. It must never overlap the test splits, or the
 # false-alarm rates would be measured on the data they were tuned on.
+#
+# `calib` is deliberately much larger than the test splits. The achievable
+# false-alarm granularity is 1/n_calib: with 16 null trajectories a 0.1 target
+# cannot be represented at all, and the first run of this benchmark missed its
+# target badly as a result (measured 0.25-0.375 against 0.1). Since the whole
+# comparison rests on holding the false-alarm rate fixed across triggers, the
+# null set has to be large enough to express the budget. Null trajectories cost
+# about 3 seconds each, so this is the cheapest available improvement in rigour.
 SPLIT_PLAN: dict[str, tuple[str, int]] = {
     "train": ("R1", 32),
     "val": ("R1", 8),
-    "calib": ("R1", 16),
+    "calib": ("R1", 160),
     "test_R1": ("R1", 16),
     "test_R2": ("R2", 16),
     "test_R3": ("R3", 16),

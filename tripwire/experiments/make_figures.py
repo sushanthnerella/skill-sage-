@@ -381,6 +381,9 @@ def main() -> int:
     p.add_argument("--checkpoints", type=Path, default=Path("checkpoints"))
     p.add_argument("--out", type=Path, default=Path("figures"))
     p.add_argument("--regime", default="test_R2")
+    p.add_argument("--far", type=float, default=None,
+                   help="False-alarm budget to feature. Defaults to the first "
+                        "one the benchmark ran.")
     p.add_argument("--threads", type=int, default=4)
     args = p.parse_args()
 
@@ -393,7 +396,7 @@ def main() -> int:
 
     # Pick the headline evaluation key: correlation onset, chosen regime,
     # tightest false-alarm budget.
-    far = results["config"]["target_fars"][0]
+    far = args.far if args.far is not None else results["config"]["target_fars"][0]
     key = f"corr/{args.regime}/far{far}"
     if key not in results["evaluations"]:
         candidates = [k for k in results["evaluations"] if args.regime in k]

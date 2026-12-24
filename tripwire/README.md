@@ -39,28 +39,33 @@ published, twice. The full record is in
 
 ---
 
-## Headline finding
+## Four findings
 
-**AUROC does not rank detectors by how much warning they give — and on one
-regime it ranks them almost exactly backwards.**
+**1. Calibration protocol dominates reported detection rates.** Running with 16
+null trajectories — more than most papers in this area appear to use — the two
+best triggers looked like they caught **94%** of failures. With 160 nulls, so
+that a 0.1 false-alarm budget is actually representable, the same triggers catch
+**50–62%**. Nothing about the detectors changed; only the honesty of the
+threshold. Detection rates in this literature are not interpretable without the
+calibration protocol, and none of the surveyed papers report one.
 
-On the forcing-shift regime, `mahalanobis` has the **highest AUROC of any
-detector (0.860)** and warns of **zero failures in time**. `residual_ema` has
-the **worst AUROC among non-trivial triggers (0.531)** and warns of **every
-failure, with a median 132 steps of lead**.
+**2. AUROC does not identify which detectors give usable warning.** On the
+forcing-shift regime, four triggers score AUROC **0.71–0.76** — the kind of
+number reported as evidence a signal works — while warning of **exactly zero
+failures in time**. A signal that rises sharply but *late* separates the classes
+beautifully and warns nobody.
 
-The reason is structural: AUROC asks whether a signal separates pre-failure
-steps from healthy ones. A signal that rises sharply but *late* separates the
-classes beautifully while providing no actionable warning.
+**3. The two best triggers reverse between failure modes.** `residual_ema` goes
+from **6% → 100%** useful detection between the viscosity and forcing shifts;
+`ensemble_spread` goes from **62.5% → 0%**. There is a physical reading:
+equation-residual signals catch systematic physics violation, ensemble signals
+catch unfamiliar inputs. Each is blind to the other's failure mode, so published
+"detects error growth early" claims are not portable.
 
-**And no trigger wins everywhere** — the ranking reverses between regimes and
-between failure definitions. Published claims that a particular trigger detects
-failure early are, on this evidence, not portable.
-
-**But lead time alone is also gameable**: `resolution_consistency` tops the
-lead-time table at 151 steps while warning only 25% of failures, because it
-alarms almost immediately. Neither metric is sufficient alone — which is itself
-the argument for the benchmark.
+**4. Lead time is gameable too.** `resolution_consistency` posts the longest
+lead of any trigger (147 steps) while warning 6% of failures, because it alarms
+almost immediately — chance-level AUROC exposes it. **Neither metric suffices
+alone**, which is itself the argument for the benchmark.
 
 ![cost vs lead](figures/fig5_cost_vs_lead.png)
 
@@ -68,21 +73,24 @@ the argument for the benchmark.
 
 ## Results at a glance
 
-Viscosity-shift regime, correlation onset, false-alarm target 0.1:
+Correlation onset, false-alarm budget 0.1. Note how the ordering flips:
 
-| Trigger | Median useful lead | Failures warned | AUROC | Cost (ms/step) |
+| Trigger | R2 viscosity shift | R3 forcing shift | AUROC (R3) | Cost (ms/step) |
 |---|---|---|---|---|
-| `resolution_consistency` | 151 | 25% | 0.502 | 11.6 |
-| `ensemble_spread` | 147 | **94%** | 0.761 | 18.9 |
-| `residual_ema` | 31 | **94%** | **0.928** | **0.48** |
-| `mahalanobis` | 21 | 6% | 0.886 | 0.24 |
-| `spectral_tail` | 19 | 6% | 0.879 | 0.24 |
-| `state_norm` *(trivial baseline)* | — | 0% | 0.628 | 0.007 |
-| `enstrophy_drift` | — | 0% | 0.608 | 0.009 |
+| `residual_ema` | 50% warned, 16 steps | **100% warned, 132 steps** | 0.906 | **0.47** |
+| `ensemble_spread` | **62.5% warned, 145 steps** | 25% warned, 10 steps | 0.850 | 19.1 |
+| `mahalanobis` | 6% | 0% | 0.725 | 0.23 |
+| `spectral_tail` | 6% | 0% | 0.712 | 0.22 |
+| `resolution_consistency` | 6% | 0% | 0.263 | 11.5 |
+| `enstrophy_drift` *(baseline)* | 0% | 0% | 0.764 | 0.010 |
+| `state_norm` *(baseline)* | 0% | 0% | 0.748 | 0.007 |
 
-The trivial baseline genuinely fails everywhere, so the sophisticated triggers
-are earning something. Full tables, the regime reversal, and limitations:
-[`docs/05-results.md`](docs/05-results.md).
+The trivial baselines fail everywhere despite AUROC up to 0.76, so the
+sophisticated triggers earn something real — and AUROC alone would not have told
+you which. Cost-adjusted, `residual_ema` is the recommendation: 8% of a
+surrogate step, against `ensemble_spread` at 3.2× a surrogate step.
+
+Full tables and limitations: [`docs/05-results.md`](docs/05-results.md).
 
 ---
 
@@ -201,14 +209,21 @@ project is untouched.
 
 ## The honest next step
 
-The first change any follow-up should make is **more null trajectories**. With
-8 calibration trajectories the achievable false-alarm granularity is 1/8, so a
-0.1 target cannot be hit exactly and measured rates ran 0.25–0.375. The
-comparison is therefore only approximately at matched false-alarm rate. Null
-trajectories cost 3 seconds each; this is the cheapest available improvement in
-rigour and it should come before anything else.
+The most interesting claim — that the two best triggers reverse between failure
+modes — currently rests on **16 trajectories per regime**. The margin is far
+larger than the 6.25% granularity that implies, but no confidence intervals were
+computed. More seeds, with intervals on that reversal, should come before
+anything else.
 
-After that: more seeds with confidence intervals, a second architecture to test
-whether the ranking is a property of the detector or of the FNO, a second and
-third PDE spanning diffusive → chaotic, and finally closing the loop by driving
-a real hybrid solver with each trigger.
+After that: a second architecture (U-Net or Dilated ResNet) to test whether the
+ranking is a property of the detector or of the FNO; a third failure mode to
+test whether the residual-versus-ensemble split generalises as the physical
+reading predicts; a second and third PDE spanning diffusive → chaotic; and
+finally closing the loop by driving a real hybrid solver with each trigger and
+measuring whether better detection actually produces a better accuracy versus
+wall-clock frontier. Published negative results suggest that answer is not
+obvious.
+
+A residual calibration overshoot also remains (empirical 0.225 against a 0.1
+target for the costliest triggers): the 2-step persistence alarm rule and the
+calibration statistic are not exactly dual under a bounded sample.
