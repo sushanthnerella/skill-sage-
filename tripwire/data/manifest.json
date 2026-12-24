@@ -1,0 +1,216 @@
+{
+  "splits": {
+    "train": {
+      "split": "train",
+      "regime": "R1",
+      "regime_description": "In-distribution: identical physics to training data.",
+      "viscosity": 0.001,
+      "forcing_amplitude": 0.1,
+      "forcing_phase": 0.0,
+      "n_trajectories": 32,
+      "n_failed": 0,
+      "shape": [
+        32,
+        201,
+        64,
+        64
+      ],
+      "recorded_dt": 0.10000000149011612,
+      "t_final": 20.0,
+      "warmup_time": 5.0,
+      "grid": 64,
+      "generation_seconds": 75.16248370299991,
+      "solver_seconds_per_recorded_step": 0.0358577798975001,
+      "max_cfl": 0.015940304211914856,
+      "enstrophy_mean": 0.3445239766017214,
+      "enstrophy_std": 0.1257322261877172,
+      "vorticity_absmax": 1.8735994414787225,
+      "file_mb": 96.366394
+    },
+    "val": {
+      "split": "val",
+      "regime": "R1",
+      "regime_description": "In-distribution: identical physics to training data.",
+      "viscosity": 0.001,
+      "forcing_amplitude": 0.1,
+      "forcing_phase": 0.0,
+      "n_trajectories": 8,
+      "n_failed": 0,
+      "shape": [
+        8,
+        201,
+        64,
+        64
+      ],
+      "recorded_dt": 0.10000000149011612,
+      "t_final": 20.0,
+      "warmup_time": 5.0,
+      "grid": 64,
+      "generation_seconds": 18.347750181000038,
+      "solver_seconds_per_recorded_step": 0.033760509804999825,
+      "max_cfl": 0.01539601345323189,
+      "enstrophy_mean": 0.3414313154999481,
+      "enstrophy_std": 0.12753874874466686,
+      "vorticity_absmax": 1.829809665625055,
+      "file_mb": 24.093205
+    },
+    "calib": {
+      "split": "calib",
+      "regime": "R1",
+      "regime_description": "In-distribution: identical physics to training data.",
+      "viscosity": 0.001,
+      "forcing_amplitude": 0.1,
+      "forcing_phase": 0.0,
+      "n_trajectories": 16,
+      "n_failed": 0,
+      "shape": [
+        16,
+        201,
+        64,
+        64
+      ],
+      "recorded_dt": 0.10000000149011612,
+      "t_final": 20.0,
+      "warmup_time": 5.0,
+      "grid": 64,
+      "generation_seconds": 45.20413961700001,
+      "solver_seconds_per_recorded_step": 0.040682927123750046,
+      "max_cfl": 0.01582762812762234,
+      "enstrophy_mean": 0.3415144270379721,
+      "enstrophy_std": 0.12364295412347846,
+      "vorticity_absmax": 1.8436205822085123,
+      "file_mb": 48.197783
+    },
+    "test_R1": {
+      "split": "test_R1",
+      "regime": "R1",
+      "regime_description": "In-distribution: identical physics to training data.",
+      "viscosity": 0.001,
+      "forcing_amplitude": 0.1,
+      "forcing_phase": 0.0,
+      "n_trajectories": 16,
+      "n_failed": 0,
+      "shape": [
+        16,
+        201,
+        64,
+        64
+      ],
+      "recorded_dt": 0.10000000149011612,
+      "t_final": 20.0,
+      "warmup_time": 5.0,
+      "grid": 64,
+      "generation_seconds": 49.783232393999924,
+      "solver_seconds_per_recorded_step": 0.048359271474687375,
+      "max_cfl": 0.015856051291920734,
+      "enstrophy_mean": 0.335592616382414,
+      "enstrophy_std": 0.12524892138162336,
+      "vorticity_absmax": 1.8422253948915759,
+      "file_mb": 48.208877
+    },
+    "test_R2": {
+      "split": "test_R2",
+      "regime": "R2",
+      "regime_description": "Viscosity shift: nu lowered 3.3x, producing finer-scale structure than the surrogate was trained on.",
+      "viscosity": 0.0003,
+      "forcing_amplitude": 0.1,
+      "forcing_phase": 0.0,
+      "n_trajectories": 16,
+      "n_failed": 0,
+      "shape": [
+        16,
+        201,
+        64,
+        64
+      ],
+      "recorded_dt": 0.10000000149011612,
+      "t_final": 20.0,
+      "warmup_time": 5.0,
+      "grid": 64,
+      "generation_seconds": 52.41495176199987,
+      "solver_seconds_per_recorded_step": 0.05114977991375021,
+      "max_cfl": 0.028767791756463577,
+      "enstrophy_mean": 0.6779098692595757,
+      "enstrophy_std": 0.30043138128417535,
+      "vorticity_absmax": 3.153982399206603,
+      "file_mb": 48.305302
+    },
+    "test_R3": {
+      "split": "test_R3",
+      "regime": "R3",
+      "regime_description": "Forcing shift: unseen forcing amplitude and spatial phase. Same characteristic scales, different driving.",
+      "viscosity": 0.001,
+      "forcing_amplitude": 0.18,
+      "forcing_phase": 1.0471975511965976,
+      "n_trajectories": 16,
+      "n_failed": 0,
+      "shape": [
+        16,
+        201,
+        64,
+        64
+      ],
+      "recorded_dt": 0.10000000149011612,
+      "t_final": 20.0,
+      "warmup_time": 5.0,
+      "grid": 64,
+      "generation_seconds": 51.09973698399995,
+      "solver_seconds_per_recorded_step": 0.04814460300062514,
+      "max_cfl": 0.02907707920846632,
+      "enstrophy_mean": 0.9547272001560351,
+      "enstrophy_std": 0.2896021841192938,
+      "vorticity_absmax": 3.3089364663702443,
+      "file_mb": 48.391893
+    }
+  },
+  "plan": {
+    "train": [
+      "R1",
+      32
+    ],
+    "val": [
+      "R1",
+      8
+    ],
+    "calib": [
+      "R1",
+      16
+    ],
+    "test_R1": [
+      "R1",
+      16
+    ],
+    "test_R2": [
+      "R2",
+      16
+    ],
+    "test_R3": [
+      "R3",
+      16
+    ]
+  },
+  "total_seconds": 303.4821649129999,
+  "regimes": {
+    "R1": {
+      "name": "R1",
+      "viscosity": 0.001,
+      "forcing_amplitude": 0.1,
+      "forcing_phase": 0.0,
+      "description": "In-distribution: identical physics to training data."
+    },
+    "R2": {
+      "name": "R2",
+      "viscosity": 0.0003,
+      "forcing_amplitude": 0.1,
+      "forcing_phase": 0.0,
+      "description": "Viscosity shift: nu lowered 3.3x, producing finer-scale structure than the surrogate was trained on."
+    },
+    "R3": {
+      "name": "R3",
+      "viscosity": 0.001,
+      "forcing_amplitude": 0.18,
+      "forcing_phase": 1.0471975511965976,
+      "description": "Forcing shift: unseen forcing amplitude and spatial phase. Same characteristic scales, different driving."
+    }
+  }
+}

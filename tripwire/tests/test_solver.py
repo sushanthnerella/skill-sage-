@@ -17,7 +17,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from anchor.solver import (  # noqa: E402
+from tripwire.solver import (  # noqa: E402
     SolverConfig,
     dealias_mask,
     default_forcing,
@@ -207,7 +207,7 @@ def test_forced_run_reaches_statistical_steady_state() -> None:
 
 def main() -> int:
     print("=" * 72)
-    print("ANCHOR solver validation")
+    print("TRIPWIRE solver validation")
     print("=" * 72)
     test_derivative_exactness()
     test_velocity_is_divergence_free()

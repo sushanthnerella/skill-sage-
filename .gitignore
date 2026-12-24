@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+tripwire/data/*.npz
+tripwire/data/*.npy
+tripwire/checkpoints/
+.ipynb_checkpoints/

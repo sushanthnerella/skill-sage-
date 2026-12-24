@@ -2,7 +2,7 @@
 Pseudo-spectral solver for the 2D incompressible Navier-Stokes equations
 in vorticity form, on a periodic unit square.
 
-This is the *ground-truth generator* for the ANCHOR project. Every training
+This is the *ground-truth generator* for the TRIPWIRE project. Every training
 and evaluation trajectory in this repository is produced here, which is why
 the project has no external data dependency.
 
