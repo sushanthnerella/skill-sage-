@@ -45,7 +45,7 @@ published, twice. The full record is in
 null trajectories — more than most papers in this area appear to use — the two
 best triggers looked like they caught **94%** of failures. With 160 nulls, so
 that a 0.1 false-alarm budget is actually representable, the same triggers catch
-**50–62%**. Nothing about the detectors changed; only the honesty of the
+**60–69%**. Nothing about the detectors changed; only the honesty of the
 threshold. Detection rates in this literature are not interpretable without the
 calibration protocol, and none of the surveyed papers report one.
 
@@ -55,17 +55,35 @@ number reported as evidence a signal works — while warning of **exactly zero
 failures in time**. A signal that rises sharply but *late* separates the classes
 beautifully and warns nobody.
 
-**3. The two best triggers reverse between failure modes.** `residual_ema` goes
-from **6% → 100%** useful detection between the viscosity and forcing shifts;
-`ensemble_spread` goes from **62.5% → 0%**. There is a physical reading:
-equation-residual signals catch systematic physics violation, ensemble signals
-catch unfamiliar inputs. Each is blind to the other's failure mode, so published
-"detects error growth early" claims are not portable.
+**3. The two best triggers reverse between failure modes — tested, not
+eyeballed.** The claim is an interaction, so it is tested as one, with a
+bootstrap that resamples both the test trajectories and the null calibration
+set. Under the L2 failure rule it is an unambiguous sign flip with both arms
+individually significant:
+
+```
+d1       = D(residual_ema) − D(ensemble_spread)  on R2 = −0.583 [−0.812, −0.021]
+d2       = D(residual_ema) − D(ensemble_spread)  on R3 = +1.000 [+1.000, +1.000]
+reversal = d1 − d2                                     = −1.583 [−1.812, −1.021]   p = 0.0
+```
+
+Under the correlation rule the interaction still holds (p = 0.0) even though
+the R2 arm alone does **not** (−0.083 [−0.354, +0.458]) — a textbook case of
+why comparing two intervals by eye is not a substitute for testing the
+interaction. There is a physical reading: equation-residual signals catch
+systematic physics violation, ensemble signals catch unfamiliar inputs. Each is
+blind to the other's failure mode, so published "detects error growth early"
+claims are not portable.
+
+**And the intervals changed the reading, not just its precision.**
+`ensemble_spread` on R2 is 0.688 **[0.104, 0.938]** — an interval spanning
+almost the whole range, because its threshold is unstable under resampling. A
+point estimate alone would have hidden that entirely.
 
 **4. Lead time is gameable too.** `resolution_consistency` posts the longest
-lead of any trigger (147 steps) while warning 6% of failures, because it alarms
-almost immediately — chance-level AUROC exposes it. **Neither metric suffices
-alone**, which is itself the argument for the benchmark.
+lead of any trigger (154 steps) while warning 12.5% of failures, because it
+alarms almost immediately — near-chance AUROC exposes it. **No single number
+suffices**, which is itself the argument for the benchmark.
 
 ![cost vs lead](figures/fig5_cost_vs_lead.png)
 
@@ -73,26 +91,29 @@ alone**, which is itself the argument for the benchmark.
 
 ## Results at a glance
 
-Correlation onset, false-alarm budget 0.1. Note how the ordering flips:
+Correlation onset, false-alarm budget 0.1, 48 trajectories per regime.
+Intervals are 95% percentile bootstrap over 4000 replicates:
 
-| Trigger | R2 viscosity shift | R3 forcing shift | AUROC (R3) | Cost (ms/step) |
+| Trigger | R2 viscosity shift | R3 forcing shift | AUROC (R3) | ms/step |
 |---|---|---|---|---|
-| `residual_ema` | 50% warned, 16 steps | **100% warned, 132 steps** | 0.906 | **0.47** |
-| `ensemble_spread` | **62.5% warned, 145 steps** | 25% warned, 10 steps | 0.850 | 19.1 |
-| `mahalanobis` | 6% | 0% | 0.725 | 0.23 |
-| `spectral_tail` | 6% | 0% | 0.712 | 0.22 |
-| `resolution_consistency` | 6% | 0% | 0.263 | 11.5 |
-| `enstrophy_drift` *(baseline)* | 0% | 0% | 0.764 | 0.010 |
-| `state_norm` *(baseline)* | 0% | 0% | 0.748 | 0.007 |
+| `residual_ema` | 0.604 [0.333, 0.812] | **1.000 [1.000, 1.000]** | 0.767 | **0.47** |
+| `ensemble_spread` | **0.688 [0.104, 0.938]** | 0.125 [0.000, 0.229] | 0.838 | 19.1 |
+| `resolution_consistency` | 0.125 [0.021, 0.250] | 0.000 [0.000, 0.000] | 0.297 | 11.5 |
+| `mahalanobis` | 0.062 [0.000, 0.146] | 0.000 [0.000, 0.000] | 0.760 | 0.23 |
+| `spectral_tail` | 0.042 [0.000, 0.104] | 0.000 [0.000, 0.000] | 0.752 | 0.22 |
+| `enstrophy_drift` *(baseline)* | 0.000 [0.000, 0.000] | 0.062 [0.000, 0.125] | 0.788 | 0.010 |
+| `state_norm` *(baseline)* | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] | 0.774 | 0.007 |
 
-The trivial baselines fail everywhere despite AUROC up to 0.76, so the
-sophisticated triggers earn something real — and AUROC alone would not have told
-you which. Cost-adjusted, `residual_ema` is the recommendation: 8% of a
-surrogate step, against `ensemble_spread` at 3.2× a surrogate step.
+Values are the share of failures warned *before* onset. The trivial baselines
+warn nothing anywhere despite AUROC up to 0.79, so the sophisticated triggers
+earn something real — and AUROC alone would not have told you which.
+Cost-adjusted, `residual_ema` is the recommendation: 8% of a surrogate step,
+against `ensemble_spread` at 3.2× a surrogate step.
 
-Full tables and limitations: [`docs/05-results.md`](docs/05-results.md).
+![reversal test](figures/fig7_reversal.png)
 
----
+Full tables, both onset rules, and limitations:
+[`docs/05-results.md`](docs/05-results.md).
 
 ## Setup
 
@@ -113,11 +134,11 @@ One-step relative L2 **0.00066** against an identity baseline of **0.00983**
 **35.9 ms** (6× speedup).
 
 **Regimes.** `R1` in-distribution (never fails → the null set), `R2` viscosity
-shift ν 1e-3 → 3e-4, `R3` forcing shift. R2 and R3 fail on 16/16 trajectories,
-mid-rollout.
+shift ν 1e-3 → 3e-4, `R3` forcing shift. 48 trajectories per test regime and
+160 nulls; R2 and R3 fail on 48/48, mid-rollout, while R1 fails on 0/48.
 
 **Failure definitions.** Both are computed, because the literature uses both and
-they disagree by up to 2.3×: relative L2 above tolerance, and vorticity
+they disagree by up to 2.2×: relative L2 above tolerance, and vorticity
 correlation below 0.8 (the field convention for 2D turbulence). A crossing must
 be *permanent* to count, so transient excursions are not labelled as failure.
 
@@ -141,6 +162,10 @@ PYTHONPATH=src python3 tests/test_metrics.py
 ```
 
 ```bash
+PYTHONPATH=src python3 tests/test_bootstrap.py
+```
+
+```bash
 PYTHONPATH=src python3 -m tripwire.datagen --out data
 ```
 
@@ -153,10 +178,19 @@ PYTHONPATH=src python3 experiments/run_benchmark.py --out results/benchmark.json
 ```
 
 ```bash
-PYTHONPATH=src python3 experiments/make_figures.py --regime test_R2
+PYTHONPATH=src python3 experiments/bootstrap_analysis.py --onset corr --far 0.1
 ```
 
-Run the two test scripts first — they validate the solver's physics and the
+```bash
+PYTHONPATH=src python3 experiments/make_figures.py --regime test_R2 --far 0.1
+```
+
+The benchmark saves raw per-trajectory scores to `results/rollouts.npz`, so
+`bootstrap_analysis.py` re-runs in seconds under a different budget
+(`--far`), failure rule (`--onset l2`) or trigger pair (`--pair`) without
+touching the surrogate.
+
+Run the three test scripts first — they validate the solver's physics and the
 detector-evaluation metrics, and everything downstream depends on both.
 
 ---
@@ -170,6 +204,14 @@ against known answers rather than against their own previous output.
 recovered velocity divergence-free to 2.8e-14; inviscid enstrophy conserved to
 0.002% over 1000 steps; viscous runs dissipate monotonically; forced runs reach
 a statistical steady state.
+
+**Bootstrap — 12/12 checks.** The fast path, which reduces each trajectory to
+sufficient statistics so a replicate is pure array arithmetic, reproduces the
+slow reference in `metrics.py` **exactly** (0.00e+00 difference in both
+detection rate and median lead, across four false-alarm budgets). A planted
+reversal is detected (p = 0.0); and — the test that matters most — the reversal
+test does **not** fire on data constructed to contain no reversal (p = 0.883),
+with a measured false-positive rate of 2.5% against a nominal 5%.
 
 **Detector evaluation — 26/26 checks.** A synthetic trigger planted to rise
 exactly 20 steps before onset is measured at exactly 20 steps of lead. Pure
@@ -190,9 +232,10 @@ tripwire/
 │   ├── train.py       training + ensemble members
 │   ├── rollout.py     autoregressive rollout, failure labels
 │   ├── triggers.py    the seven detectors, one streaming interface
-│   └── metrics.py     calibration, lead time, AUROC/AP
-├── experiments/       benchmark runner, figures
-├── tests/             physics validation, metric validation
+│   ├── metrics.py     calibration, lead time, AUROC/AP
+│   └── bootstrap.py   confidence intervals, reversal interaction test
+├── experiments/       benchmark runner, bootstrap analysis, figures
+├── tests/             physics, metric and bootstrap validation
 └── docs/
     ├── 00-pivot-decision.md      what was killed and why
     ├── 01-PRD.md                 goals, non-goals, anti-goals
@@ -209,21 +252,22 @@ project is untouched.
 
 ## The honest next step
 
-The most interesting claim — that the two best triggers reverse between failure
-modes — currently rests on **16 trajectories per regime**. The margin is far
-larger than the 6.25% granularity that implies, but no confidence intervals were
-computed. More seeds, with intervals on that reversal, should come before
-anything else.
+The reversal has now been tested rather than asserted, so the weakest remaining
+link is **architecture**: everything here uses a single FNO, and the literature
+repeatedly finds U-Nets outperform FNO on 2D long rollouts. A second
+architecture would establish whether the trigger ranking is a property of the
+detector or of this one surrogate. The physical reading in finding 3 predicts
+it should persist; that is a hypothesis, untested.
 
-After that: a second architecture (U-Net or Dilated ResNet) to test whether the
-ranking is a property of the detector or of the FNO; a third failure mode to
-test whether the residual-versus-ensemble split generalises as the physical
-reading predicts; a second and third PDE spanning diffusive → chaotic; and
-finally closing the loop by driving a real hybrid solver with each trigger and
-measuring whether better detection actually produces a better accuracy versus
-wall-clock frontier. Published negative results suggest that answer is not
-obvious.
+After that: a third failure mode to test whether the residual-versus-ensemble
+split generalises; fixing `ensemble_spread`'s unstable threshold with more and
+data-resampled ensemble members; a second and third PDE spanning diffusive →
+chaotic (APEBench is the natural vehicle, since like this project it generates
+data procedurally); and finally closing the loop by driving a real hybrid solver
+with each trigger and measuring whether better detection actually produces a
+better accuracy versus wall-clock frontier. Published negative results suggest
+that answer is not obvious.
 
-A residual calibration overshoot also remains (empirical 0.225 against a 0.1
-target for the costliest triggers): the 2-step persistence alarm rule and the
-calibration statistic are not exactly dual under a bounded sample.
+A residual calibration overshoot also remains — empirical 0.225 against a 0.1
+target for the costliest triggers — because the 2-step persistence alarm rule
+and the calibration statistic are not exactly dual under a bounded sample.

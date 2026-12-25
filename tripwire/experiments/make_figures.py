@@ -329,6 +329,104 @@ def fig5_cost_vs_lead(rows: list[dict], surrogate_ms: float, out: Path) -> None:
     print("  fig5_cost_vs_lead.png")
 
 
+def fig7_reversal(boot: dict, out: Path) -> None:
+    """Detection rates with bootstrap intervals, and the reversal statistic.
+
+    A dot-and-interval (forest) plot is the right form: the quantity is an
+    estimate with uncertainty, and the comparison is between categories. Bars
+    would imply a magnitude from a zero baseline that a rate difference does
+    not have.
+
+    Two regimes means two categorical slots, which clears the colour gate
+    comfortably; both are direct-labelled in the header rather than via a
+    legend.
+    """
+    per = boot.get("per_trigger", {})
+    r1, r2 = "test_R2", "test_R3"
+    if r1 not in per or r2 not in per:
+        print("  (bootstrap lacks both regimes; skipping fig7)")
+        return
+
+    triggers = [t for t in per[r1] if t in per[r2]]
+    # Order by how strongly the trigger separates the two regimes, so the
+    # reversal is visible as the longest connector in the plot.
+    def spread(t):
+        a = per[r1][t]["useful_detection_rate"]["point"] or 0.0
+        b = per[r2][t]["useful_detection_rate"]["point"] or 0.0
+        return -(abs(a - b))
+    triggers = sorted(triggers, key=spread)
+
+    rev = boot.get("reversal") or {}
+    has_rev = "reversal" in rev
+    fig, axes = plt.subplots(
+        1, 2 if has_rev else 1,
+        figsize=(13 if has_rev else 8.5, 0.52 * len(triggers) + 2.6),
+        gridspec_kw={"width_ratios": [2.1, 1]} if has_rev else None,
+    )
+    ax = axes[0] if has_rev else axes
+
+    y = np.arange(len(triggers))
+    offset = 0.17
+    for j, (split, color, label) in enumerate(
+        [(r1, SERIES[0], "R2 viscosity shift"), (r2, SERIES[1], "R3 forcing shift")]
+    ):
+        yy = y + (offset if j == 0 else -offset)
+        pts, los, his = [], [], []
+        for t in triggers:
+            d = per[split][t]["useful_detection_rate"]
+            pts.append(d["point"] if d["point"] is not None else np.nan)
+            los.append(d["ci_lo"] if d["ci_lo"] is not None else np.nan)
+            his.append(d["ci_hi"] if d["ci_hi"] is not None else np.nan)
+        pts, los, his = np.array(pts), np.array(los), np.array(his)
+        ax.hlines(yy, los, his, color=color, linewidth=2.2, zorder=3,
+                  label=label)
+        ax.scatter(pts, yy, s=52, color=color, zorder=4,
+                   edgecolors=SURFACE, linewidths=1.5)
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(triggers, fontsize=9, color=INK)
+    ax.set_xlim(-0.03, 1.03)
+    _style(ax, "useful detection rate (95% bootstrap CI)", "",
+           "Share of failures warned before onset")
+    ax.grid(axis="y", visible=False)
+    # Two series, so a legend is required for identity; placed in the empty
+    # upper-right rather than over the title.
+    ax.legend(loc="upper right", fontsize=8.5, labelcolor="linecolor")
+
+    if has_rev:
+        ax2 = axes[1]
+        items = [("d1  (R2)", rev["diff_regime_1"], INK_2),
+                 ("d2  (R3)", rev["diff_regime_2"], INK_2),
+                 ("reversal\nd1 - d2", rev["reversal"], CRITICAL)]
+        yy = np.arange(len(items))[::-1]
+        for (name, d, color), ypos in zip(items, yy):
+            lo = d["ci_lo"] if d["ci_lo"] is not None else np.nan
+            hi = d["ci_hi"] if d["ci_hi"] is not None else np.nan
+            pt = d["point"] if d["point"] is not None else np.nan
+            ax2.hlines(ypos, lo, hi, color=color, linewidth=2.6, zorder=3)
+            ax2.scatter([pt], [ypos], s=70, color=color, zorder=4,
+                        edgecolors=SURFACE, linewidths=1.5)
+            ax2.annotate(f"{pt:+.2f}  [{lo:+.2f}, {hi:+.2f}]",
+                         xy=(pt, ypos), xytext=(0, 11),
+                         textcoords="offset points", ha="center",
+                         fontsize=8, color=color)
+
+        ax2.axvline(0, color=AXIS, linestyle=":", linewidth=1.4, zorder=2)
+        ax2.set_yticks(yy)
+        ax2.set_yticklabels([n for n, _, _ in items], fontsize=9, color=INK)
+        ax2.set_ylim(-0.6, len(items) - 0.4)
+        p = rev["reversal"].get("bootstrap_p_value")
+        a, b = rev.get("trigger_a", "A"), rev.get("trigger_b", "B")
+        _style(ax2, f"D({a}) - D({b})", "",
+               f"Reversal test   (bootstrap p = {p})")
+        ax2.grid(axis="y", visible=False)
+
+    fig.tight_layout()
+    fig.savefig(out / "fig7_reversal.png", bbox_inches="tight")
+    plt.close(fig)
+    print("  fig7_reversal.png")
+
+
 def fig6_fields(truth: np.ndarray, pred: np.ndarray, steps: list[int],
                 out: Path) -> None:
     """Vorticity fields: truth, prediction, and error, at several steps.
@@ -409,6 +507,12 @@ def main() -> int:
     fig5_cost_vs_lead(
         rows, results["surrogate"]["seconds_per_step"] * 1000, args.out
     )
+
+    boot_path = args.results.with_name("bootstrap.json")
+    if boot_path.exists():
+        fig7_reversal(json.loads(boot_path.read_text()), args.out)
+    else:
+        print(f"  (no {boot_path.name}; run bootstrap_analysis.py for fig7)")
 
     # --- qualitative figures need a fresh rollout with states kept ---
     print("[figures] re-running one rollout for qualitative figures...")

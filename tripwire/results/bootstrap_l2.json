@@ -1,0 +1,272 @@
+{
+  "config": {
+    "onset_rule": "l2",
+    "target_far": 0.1,
+    "persistence": 2,
+    "n_boot": 4000,
+    "alpha": 0.05,
+    "n_null_trajectories": 80,
+    "pair_tested": [
+      "residual_ema",
+      "ensemble_spread"
+    ]
+  },
+  "per_trigger": {
+    "test_R2": {
+      "ensemble_spread": {
+        "useful_detection_rate": {
+          "point": 0.6875,
+          "ci_lo": 0.1042,
+          "ci_hi": 0.9167,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": 84.0,
+          "ci_lo": 76.0,
+          "ci_hi": 88.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        }
+      },
+      "enstrophy_drift": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": 87.0,
+          "ci_hi": 87.0,
+          "n_valid_replicates": 83,
+          "n_boot": 4000
+        }
+      },
+      "mahalanobis": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "n_valid_replicates": 0,
+          "n_boot": 4000
+        }
+      },
+      "residual_ema": {
+        "useful_detection_rate": {
+          "point": 0.1042,
+          "ci_lo": 0.0208,
+          "ci_hi": 0.2083,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": 27.0,
+          "ci_lo": 4.0,
+          "ci_hi": 61.0,
+          "n_valid_replicates": 3968,
+          "n_boot": 4000
+        }
+      },
+      "resolution_consistency": {
+        "useful_detection_rate": {
+          "point": 0.1042,
+          "ci_lo": 0.0,
+          "ci_hi": 0.2292,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": 88.0,
+          "ci_lo": 83.0,
+          "ci_hi": 100.0,
+          "n_valid_replicates": 3879,
+          "n_boot": 4000
+        }
+      },
+      "spectral_tail": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "n_valid_replicates": 0,
+          "n_boot": 4000
+        }
+      },
+      "state_norm": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": 87.0,
+          "ci_hi": 87.0,
+          "n_valid_replicates": 83,
+          "n_boot": 4000
+        }
+      }
+    },
+    "test_R3": {
+      "ensemble_spread": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "n_valid_replicates": 1,
+          "n_boot": 4000
+        }
+      },
+      "enstrophy_drift": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "n_valid_replicates": 0,
+          "n_boot": 4000
+        }
+      },
+      "mahalanobis": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "n_valid_replicates": 0,
+          "n_boot": 4000
+        }
+      },
+      "residual_ema": {
+        "useful_detection_rate": {
+          "point": 1.0,
+          "ci_lo": 1.0,
+          "ci_hi": 1.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": 56.5,
+          "ci_lo": 55.0,
+          "ci_hi": 58.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        }
+      },
+      "resolution_consistency": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "n_valid_replicates": 0,
+          "n_boot": 4000
+        }
+      },
+      "spectral_tail": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "n_valid_replicates": 0,
+          "n_boot": 4000
+        }
+      },
+      "state_norm": {
+        "useful_detection_rate": {
+          "point": 0.0,
+          "ci_lo": 0.0,
+          "ci_hi": 0.0,
+          "n_valid_replicates": 4000,
+          "n_boot": 4000
+        },
+        "median_useful_lead": {
+          "point": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "n_valid_replicates": 0,
+          "n_boot": 4000
+        }
+      }
+    }
+  },
+  "reversal": {
+    "trigger_a": "residual_ema",
+    "trigger_b": "ensemble_spread",
+    "regime_1": "test_R2",
+    "regime_2": "test_R3",
+    "diff_regime_1": {
+      "point": -0.5833,
+      "ci_lo": -0.8125,
+      "ci_hi": -0.0208,
+      "n_valid_replicates": 4000,
+      "n_boot": 4000
+    },
+    "diff_regime_2": {
+      "point": 1.0,
+      "ci_lo": 1.0,
+      "ci_hi": 1.0,
+      "n_valid_replicates": 4000,
+      "n_boot": 4000
+    },
+    "reversal": {
+      "point": -1.5833,
+      "ci_lo": -1.8125,
+      "ci_hi": -1.0208,
+      "n_valid_replicates": 4000,
+      "n_boot": 4000,
+      "bootstrap_p_value": 0.0
+    }
+  }
+}

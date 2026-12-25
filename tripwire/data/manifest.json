@@ -89,10 +89,10 @@
       "viscosity": 0.001,
       "forcing_amplitude": 0.1,
       "forcing_phase": 0.0,
-      "n_trajectories": 16,
+      "n_trajectories": 48,
       "n_failed": 0,
       "shape": [
-        16,
+        48,
         201,
         64,
         64
@@ -107,7 +107,7 @@
       "enstrophy_mean": 0.335592616382414,
       "enstrophy_std": 0.12524892138162336,
       "vorticity_absmax": 1.8422253948915759,
-      "file_mb": 48.208877
+      "file_mb": 144.6
     },
     "test_R2": {
       "split": "test_R2",
@@ -116,10 +116,10 @@
       "viscosity": 0.0003,
       "forcing_amplitude": 0.1,
       "forcing_phase": 0.0,
-      "n_trajectories": 16,
+      "n_trajectories": 48,
       "n_failed": 0,
       "shape": [
-        16,
+        48,
         201,
         64,
         64
@@ -134,7 +134,7 @@
       "enstrophy_mean": 0.6779098692595757,
       "enstrophy_std": 0.30043138128417535,
       "vorticity_absmax": 3.153982399206603,
-      "file_mb": 48.305302
+      "file_mb": 144.9
     },
     "test_R3": {
       "split": "test_R3",
@@ -143,10 +143,10 @@
       "viscosity": 0.001,
       "forcing_amplitude": 0.18,
       "forcing_phase": 1.0471975511965976,
-      "n_trajectories": 16,
+      "n_trajectories": 48,
       "n_failed": 0,
       "shape": [
-        16,
+        48,
         201,
         64,
         64
@@ -161,7 +161,7 @@
       "enstrophy_mean": 0.9547272001560351,
       "enstrophy_std": 0.2896021841192938,
       "vorticity_absmax": 3.3089364663702443,
-      "file_mb": 48.391893
+      "file_mb": 145.2
     }
   },
   "plan": {
@@ -179,15 +179,15 @@
     ],
     "test_R1": [
       "R1",
-      16
+      48
     ],
     "test_R2": [
       "R2",
-      16
+      48
     ],
     "test_R3": [
       "R3",
-      16
+      48
     ]
   },
   "total_seconds": 303.4821649129999,
@@ -213,5 +213,6 @@
       "forcing_phase": 1.0471975511965976,
       "description": "Forcing shift: unseen forcing amplitude and spatial phase. Same characteristic scales, different driving."
     }
-  }
+  },
+  "note": "Test splits enlarged 16 -> 48 per regime so bootstrap intervals on the reversal are informative; at n=16 an interval on a detection rate spans 0.50."
 }

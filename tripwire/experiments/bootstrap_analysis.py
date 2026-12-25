@@ -67,6 +67,10 @@ def main() -> int:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--pair", nargs=2, default=["residual_ema", "ensemble_spread"],
                    help="The two triggers whose reversal is tested.")
+    p.add_argument("--all-nulls", dest="match_benchmark", action="store_false",
+                   help="Calibrate on the whole null split instead of the half "
+                        "run_benchmark uses. Gives a better threshold estimate "
+                        "but its point estimates will not match benchmark.json.")
     args = p.parse_args()
 
     data, triggers = load_raw(args.raw)
@@ -77,11 +81,23 @@ def main() -> int:
     # Null set: the in-distribution calibration split. Its own onset labels are
     # irrelevant -- these trajectories are healthy by construction and exist
     # only to set thresholds.
-    null_by_trigger = {
-        t: list(data[f"calib/scores/{t}"]) for t in triggers
-    }
-    n_null = len(next(iter(null_by_trigger.values())))
-    print(f"[boot] null trajectories: {n_null}")
+    #
+    # `run_benchmark.py` fits thresholds on the FIRST HALF of this split and
+    # keeps the second half to measure the realised false-alarm rate on data
+    # the threshold never saw. The bootstrap has to use the same half, or its
+    # point estimates would not match the benchmark's and the two outputs
+    # would silently disagree about the same quantity. Using all 160 here
+    # instead moved ensemble_spread's detection rate from 0.69 to 0.23 --
+    # the same statistic, a different threshold, and no way for a reader to
+    # tell which was which.
+    all_nulls = {t: list(data[f"calib/scores/{t}"]) for t in triggers}
+    n_all = len(next(iter(all_nulls.values())))
+    half = max(1, n_all // 2) if args.match_benchmark else n_all
+    null_by_trigger = {t: v[:half] for t, v in all_nulls.items()}
+    n_null = half
+    print(f"[boot] null trajectories: {n_null} of {n_all}"
+          + ("  (matching run_benchmark's calibration half)"
+             if args.match_benchmark else "  (all)"))
 
     # ---------------------------------------------------------- per trigger
     stats: dict[str, dict] = {}
