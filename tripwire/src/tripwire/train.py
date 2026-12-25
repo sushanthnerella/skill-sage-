@@ -37,8 +37,9 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from .architectures import build_model
 from .datagen import load_split
-from .fno import FNO2d, FNOConfig, Normalizer, count_parameters
+from .fno import Normalizer, count_parameters
 
 __all__ = ["relative_l2", "make_pairs", "train_model", "load_model"]
 
@@ -69,7 +70,8 @@ def make_pairs(trajectories: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 def train_model(
     data_dir: Path,
     out_path: Path,
-    config: FNOConfig | None = None,
+    arch: str = "fno",
+    config: dict | None = None,
     epochs: int = 25,
     batch_size: int = 32,
     lr: float = 1e-3,
@@ -88,7 +90,7 @@ def train_model(
     np.random.seed(seed)
     torch.set_num_threads(threads)
 
-    config = config or FNOConfig()
+    config = dict(config or {})
     data_dir = Path(data_dir)
 
     train_traj, _ = load_split("train", data_dir)
@@ -106,10 +108,10 @@ def train_model(
     x_val_t = torch.from_numpy(normalizer.encode(x_val)).float()
     y_val_t = torch.from_numpy(normalizer.encode(y_val)).float()
 
-    model = FNO2d(config)
+    model = build_model(arch, **config)
     n_params = count_parameters(model)
-    print(f"[train] FNO modes={config.modes} width={config.width} "
-          f"layers={config.n_layers} -> {n_params:,} parameters")
+    resolved = dict(model.config.__dict__)
+    print(f"[train] {arch} {resolved} -> {n_params:,} parameters")
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
@@ -119,7 +121,8 @@ def train_model(
         "train_loss": [],
         "val_loss": [],
         "epoch_seconds": [],
-        "config": config.__dict__.copy(),
+        "arch": arch,
+        "config": resolved,
         "seed": seed,
         "n_parameters": n_params,
         "normalizer": normalizer.state_dict(),
@@ -198,7 +201,8 @@ def train_model(
     torch.save(
         {
             "model_state": model.state_dict(),
-            "config": config.__dict__,
+            "arch": arch,
+            "config": resolved,
             "normalizer": normalizer.state_dict(),
             "history": history,
         },
@@ -211,11 +215,15 @@ def train_model(
     return history
 
 
-def load_model(path: Path) -> tuple[FNO2d, Normalizer, dict]:
-    """Load a trained surrogate, its normaliser and its training history."""
+def load_model(path: Path) -> tuple[torch.nn.Module, Normalizer, dict]:
+    """Load a trained surrogate, its normaliser and its training history.
+
+    The architecture is read from the checkpoint, so nothing downstream has to
+    know which one it is getting. Checkpoints written before architectures
+    were introduced carry no ``arch`` key and are FNO by definition.
+    """
     ckpt = torch.load(path, map_location="cpu", weights_only=False)
-    config = FNOConfig(**ckpt["config"])
-    model = FNO2d(config)
+    model = build_model(ckpt.get("arch", "fno"), **ckpt["config"])
     model.load_state_dict(ckpt["model_state"])
     model.eval()
     normalizer = Normalizer.from_state_dict(ckpt["normalizer"])
@@ -225,36 +233,56 @@ def load_model(path: Path) -> tuple[FNO2d, Normalizer, dict]:
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Train TRIPWIRE FNO surrogate(s)")
+    from .architectures import ARCHITECTURES
+
+    parser = argparse.ArgumentParser(description="Train TRIPWIRE surrogate(s)")
     parser.add_argument("--data", type=Path, default=Path("data"))
-    parser.add_argument("--out", type=Path, default=Path("checkpoints"))
-    parser.add_argument("--epochs", type=int, default=25)
+    parser.add_argument("--out", type=Path, default=None,
+                        help="Checkpoint directory. Defaults to "
+                             "checkpoints/<arch>/ so architectures never "
+                             "overwrite one another.")
+    parser.add_argument("--arch", default="fno", choices=list(ARCHITECTURES))
+    parser.add_argument("--epochs", type=int, default=8)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--modes", type=int, default=12)
-    parser.add_argument("--width", type=int, default=20)
-    parser.add_argument("--layers", type=int, default=4)
     parser.add_argument("--threads", type=int, default=4)
-    parser.add_argument("--target-val-error", type=float, default=0.02)
+    parser.add_argument("--target-val-error", type=float, default=0.0006)
     parser.add_argument(
-        "--ensemble",
-        type=int,
-        default=1,
-        help="Number of models to train with different seeds (for ensemble_spread).",
+        "--ensemble", type=int, default=1,
+        help="Number of models to train with different seeds "
+             "(ensemble_spread needs more than one).",
+    )
+    parser.add_argument(
+        "--set", nargs="*", default=[], metavar="KEY=VALUE",
+        help="Architecture config overrides, e.g. --set width=24 modes=8",
     )
     args = parser.parse_args()
 
-    cfg = FNOConfig(modes=args.modes, width=args.width, n_layers=args.layers)
-    args.out.mkdir(parents=True, exist_ok=True)
+    overrides: dict = {}
+    for item in args.set:
+        key, _, value = item.partition("=")
+        try:
+            overrides[key] = int(value)
+        except ValueError:
+            try:
+                overrides[key] = float(value)
+            except ValueError:
+                overrides[key] = value.lower() not in ("false", "0", "no")
+
+    out_dir = args.out or Path("checkpoints") / args.arch
+    out_dir.mkdir(parents=True, exist_ok=True)
     summary = {}
 
     for member in range(args.ensemble):
         name = "surrogate.pt" if member == 0 else f"ensemble_{member}.pt"
-        print(f"\n{'=' * 70}\n[train] model {member + 1}/{args.ensemble}: {name}\n{'=' * 70}")
+        print(f"\n{'=' * 70}")
+        print(f"[train] {args.arch}  model {member + 1}/{args.ensemble}: {name}")
+        print(f"{'=' * 70}")
         hist = train_model(
             data_dir=args.data,
-            out_path=args.out / name,
-            config=cfg,
+            out_path=out_dir / name,
+            arch=args.arch,
+            config=overrides,
             epochs=args.epochs,
             batch_size=args.batch_size,
             lr=args.lr,
@@ -263,10 +291,12 @@ if __name__ == "__main__":
             target_val_error=args.target_val_error,
         )
         summary[name] = {
+            "arch": args.arch,
             "best_val_loss": hist["best_val_loss"],
             "epochs_run": len(hist["train_loss"]),
             "seconds": hist["total_seconds"],
+            "n_parameters": hist["n_parameters"],
         }
 
-    (args.out / "training_summary.json").write_text(json.dumps(summary, indent=2))
-    print(f"\n[train] summary written to {args.out / 'training_summary.json'}")
+    (out_dir / "training_summary.json").write_text(json.dumps(summary, indent=2))
+    print(f"\n[train] summary written to {out_dir / 'training_summary.json'}")

@@ -118,10 +118,21 @@ class SpectralConv2d(nn.Module):
             dtype=torch.cfloat,
             device=x.device,
         )
-        m1, m2 = self.modes1, self.modes2
-        out_ft[:, :, :m1, :m2] = self._multiply(x_ft[:, :, :m1, :m2], self.weights_low)
+        # Clamp to the modes this grid can actually represent. A layer
+        # configured for more modes than the input supports is not an error --
+        # it happens whenever the same layer is applied at a coarser
+        # resolution, as at a U-Net bottleneck -- so the extra weights are
+        # simply unused rather than the call failing.
+        m1 = min(self.modes1, height // 2)
+        m2 = min(self.modes2, width // 2 + 1)
+        if m1 < 1 or m2 < 1:
+            return torch.fft.irfft2(out_ft, s=(height, width), norm="ortho")
+
+        out_ft[:, :, :m1, :m2] = self._multiply(
+            x_ft[:, :, :m1, :m2], self.weights_low[:, :, :m1, :m2]
+        )
         out_ft[:, :, -m1:, :m2] = self._multiply(
-            x_ft[:, :, -m1:, :m2], self.weights_high
+            x_ft[:, :, -m1:, :m2], self.weights_high[:, :, :m1, :m2]
         )
 
         return torch.fft.irfft2(out_ft, s=(height, width), norm="ortho")
