@@ -1,5 +1,14 @@
 # Results
 
+> **⚠ Corrections (2026-12-25).** An audit of the saved rollout scores
+> overturned three claims below: the "6× speedup" compared the surrogate
+> against a solver run 30× below its stability limit (a properly tuned solver
+> is ~10× cheaper *and* ~10× more accurate); the headline reversal rests on
+> alarms that fire at step 0–2, i.e. immediate out-of-distribution flagging
+> rather than early warning; and calibration swings sevenfold depending on
+> which half of the null set is used. See
+> [`09-next-steps.md`](09-next-steps.md) before relying on anything here.
+
 Run of 2026-12-25. 304 trajectories × 200 rollout steps × 7 triggers on CPU:
 160 null trajectories for calibration, 48 per test regime. Intervals are 95%
 percentile bootstrap over 4000 replicates, resampling both test trajectories
@@ -35,8 +44,14 @@ by the stricter L2 rule — giving a clean null set. Both shifted regimes fail o
 every trajectory, mid-rollout, so lead time has room to be positive.
 
 Surrogate: one-step relative L2 **0.00066** against an identity baseline
-(predict no change) of **0.00983** — 15× better than copying. Inference
-**6.0 ms/step** against the solver's **35.9 ms**, a **6.0× speedup**.
+(predict no change) of **0.00983** — 15× better than copying.
+
+~~Inference 6.0 ms/step against the solver's 35.9 ms, a 6.0× speedup.~~
+**Withdrawn.** That solver timing used an internal timestep 30× below its
+stability limit (CFL 0.016). Re-tuned to CFL 0.76 the solver costs **0.63
+ms/step** at **0.0169** rollout error, against the surrogate's **6.0 ms** and
+**0.168** — roughly 10× cheaper and 10× more accurate. At this resolution the
+surrogate is dominated. See `09-next-steps.md` correction 1.
 
 ![rollout error](../figures/fig1_rollout_error.png)
 
@@ -86,13 +101,17 @@ calibration protocol.**
 
 | Trigger | Useful detection (95% CI) | Median lead | AUROC |
 |---|---|---|---|
-| `residual_ema` | **1.000 [1.000, 1.000]** | 129 | 0.767 |
+| `residual_ema` | **1.000 [1.000, 1.000]** | 129 ⚠ | 0.767 |
 | `ensemble_spread` | 0.125 [0.000, 0.229] | 8.5 | **0.838** |
 | `enstrophy_drift` | 0.062 [0.000, 0.125] | 6 | 0.788 |
 | `state_norm` | 0.000 [0.000, 0.000] | — | 0.774 |
 | `mahalanobis` | 0.000 [0.000, 0.000] | — | 0.760 |
 | `spectral_tail` | 0.000 [0.000, 0.000] | — | 0.752 |
 | `resolution_consistency` | 0.000 [0.000, 0.000] | — | 0.297 |
+
+⚠ The 129-step "lead" is an artifact: this trigger fires at step 2 of 200 on
+every R3 trajectory (correction 2). Read it as immediate OOD flagging, not
+warning.
 
 Four triggers score AUROC between **0.75 and 0.84** — the kind of number
 reported as evidence a signal works — while warning of **exactly zero failures

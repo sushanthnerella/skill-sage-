@@ -8,6 +8,9 @@ identical rollouts, calibrated to identical false-alarm budgets, and reporting
 the metric those signals' own claims require: **lead time at a fixed
 false-alarm rate**.
 
+> **⚠ Three headline claims below were overturned by a 2026-12-25 audit.**
+> Read [`docs/09-next-steps.md`](docs/09-next-steps.md) first.
+>
 > **Status: working research prototype.** The FNO arm is complete and its
 > findings are solid. A three-architecture extension (FNO / U-Net / BLNO) is
 > built but only partly run — see
@@ -44,12 +47,13 @@ published, twice. The full record is in
 ## Four findings
 
 **1. Calibration protocol dominates reported detection rates.** Running with 16
-null trajectories — more than most papers in this area appear to use — the two
+null trajectories — the two
 best triggers looked like they caught **94%** of failures. With 160 nulls, so
 that a 0.1 false-alarm budget is actually representable, the same triggers catch
 **60–69%**. Nothing about the detectors changed; only the honesty of the
 threshold. Detection rates in this literature are not interpretable without the
-calibration protocol, and none of the surveyed papers report one.
+calibration protocol. (How widely such protocols are reported was not
+verified against full texts, only search summaries.)
 
 **2. AUROC does not identify which detectors give usable warning.** On the
 forcing-shift regime, four triggers score AUROC **0.71–0.76** — the kind of
@@ -109,8 +113,9 @@ Intervals are 95% percentile bootstrap over 4000 replicates:
 Values are the share of failures warned *before* onset. The trivial baselines
 warn nothing anywhere despite AUROC up to 0.79, so the sophisticated triggers
 earn something real — and AUROC alone would not have told you which.
-Cost-adjusted, `residual_ema` is the recommendation: 8% of a surrogate step,
-against `ensemble_spread` at 3.2× a surrogate step.
+Detector costs relative to each other are sound (`residual_ema` 0.47 ms,
+`ensemble_spread` 19.1 ms); the surrogate-step denominator they were expressed
+against is withdrawn — see corrections.
 
 ![reversal test](figures/fig7_reversal.png)
 
@@ -133,7 +138,9 @@ one controlled variable. See
 **Surrogate.** Compact FNO, 926k parameters, single-step Markov formulation.
 One-step relative L2 **0.00066** against an identity baseline of **0.00983**
 (15× better than copying the input), and **6.0 ms/step** against the solver's
-**35.9 ms** (6× speedup).
+**35.9 ms** — but that solver timing was taken 30× below its stability limit
+and is **withdrawn**: re-tuned, the solver is ~10× cheaper and ~10× more
+accurate than the surrogate. See [`docs/09-next-steps.md`](docs/09-next-steps.md).
 
 **Regimes.** `R1` in-distribution (never fails → the null set), `R2` viscosity
 shift ν 1e-3 → 3e-4, `R3` forcing shift. 48 trajectories per test regime and

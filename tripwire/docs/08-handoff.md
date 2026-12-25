@@ -2,6 +2,10 @@
 
 **Written 2026-12-25, on request, after stopping work mid-run.**
 
+> **Superseded in part.** A later audit overturned three findings this document
+> summarises. Read [`09-next-steps.md`](09-next-steps.md) alongside it. The
+> inventory of what is built and what is half-done below remains accurate.
+
 State of the project, what is finished and trustworthy, what is half-finished
 and exactly where it stopped, and the commands to resume. Everything described
 here is committed and pushed to `claude/vigilant-fermat-azkl91`.
@@ -184,6 +188,10 @@ under a different budget, onset rule or trigger pair is instant.
   false-alarm rates reach 0.225 against a 0.1 target for the costliest
   triggers, because the 2-step persistence alarm rule and the calibration
   statistic are not exactly dual under a bounded sample.
+- **Trained checkpoints are gitignored** (18 MB) and live only in this
+  container, so the partly-trained U-Net does not survive a fresh checkout.
+  Training is seeded and deterministic, so it is reproducible by re-running
+  the command, but it is not recoverable as data.
 - **`zenodo.org` is blocked** by this environment's network policy. Nothing
   depends on it.
 
