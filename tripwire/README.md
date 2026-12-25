@@ -8,11 +8,13 @@ identical rollouts, calibrated to identical false-alarm budgets, and reporting
 the metric those signals' own claims require: **lead time at a fixed
 false-alarm rate**.
 
-> **Status: working research prototype.** One PDE, one surrogate architecture,
-> small samples. Results below are real and reproducible, but this is not a
-> publication artifact. Limitations are documented in
-> [`docs/05-results.md`](docs/05-results.md#6-limitations--several-of-these-matter),
-> and several of them matter.
+> **Status: working research prototype.** The FNO arm is complete and its
+> findings are solid. A three-architecture extension (FNO / U-Net / BLNO) is
+> built but only partly run — see
+> [`docs/08-handoff.md`](docs/08-handoff.md) for exactly what is finished,
+> what stopped where, and how to resume. Results below are real and
+> reproducible, but this is not a publication artifact; limitations are in
+> [`docs/05-results.md`](docs/05-results.md#8-limitations).
 
 ---
 
@@ -242,7 +244,8 @@ tripwire/
 │   ├── rollout.py     autoregressive rollout, failure labels
 │   ├── triggers.py    the seven detectors, one streaming interface
 │   ├── metrics.py     calibration, lead time, AUROC/AP
-│   └── bootstrap.py   confidence intervals, reversal interaction test
+│   ├── bootstrap.py   confidence intervals, reversal interaction test
+│   └── architectures.py  U-Net and BLNO, plus the model factory
 ├── run_all.sh         reproduce everything end to end
 ├── experiments/       benchmark runner, bootstrap analysis, figures
 ├── tests/             physics, metric and bootstrap validation
@@ -253,7 +256,9 @@ tripwire/
     ├── 03-dataset-access-log.md  host reachability, why self-generated
     ├── 04-build-journal.md       every step, including dead ends
     ├── 05-results.md             full results and limitations
-    └── 06-bibliography.md        sources, with verification level per citation
+    ├── 06-bibliography.md        sources, with verification level per citation
+    ├── 07-architectures.md       FNO / U-Net / BLNO, and BLNO's novelty check
+    └── 08-handoff.md             current state: what is done, what is not
 ```
 
 Unrelated to the `FORGE-3D` forensic-reconstruction design on `main`; that

@@ -49,8 +49,9 @@ def run(args: argparse.Namespace) -> dict:
 
     # ---------------------------------------------------------------- model
     model, normalizer, history = load_model(ckpt_dir / "surrogate.pt")
-    print(f"[bench] surrogate loaded, best val relative L2 "
-          f"{history.get('best_val_loss', float('nan')):.5f}")
+    arch = history.get("arch", "fno")
+    print(f"[bench] surrogate: {arch}, {type(model).__name__}, "
+          f"best val relative L2 {history.get('best_val_loss', float('nan')):.5f}")
 
     ensemble = []
     for path in sorted(ckpt_dir.glob("ensemble_*.pt")):
@@ -132,6 +133,8 @@ def run(args: argparse.Namespace) -> dict:
             "quick": args.quick,
         },
         "surrogate": {
+            "arch": arch,
+            "class": type(model).__name__,
             "best_val_relative_l2": history.get("best_val_loss"),
             "n_parameters": history.get("n_parameters"),
             "seconds_per_step": surrogate_cost,

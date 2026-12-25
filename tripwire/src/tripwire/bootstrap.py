@@ -282,8 +282,9 @@ def bootstrap_reversal(
     n_boot: int = 4000,
     alpha: float = 0.05,
     seed: int = 0,
+    shared_trajectories: bool = False,
 ) -> dict[str, BootstrapResult]:
-    """Test whether the ordering of two triggers flips between two regimes.
+    """Test whether the ordering of two triggers flips between two conditions.
 
     ``stats_a_r1`` and ``stats_b_r1`` are triggers A and B on regime 1;
     ``*_r2`` the same two on regime 2.
@@ -294,11 +295,24 @@ def bootstrap_reversal(
     independently per regime would add variance that does not exist in the
     situation being modelled.
 
-    Trajectory resampling is independent across regimes, since they are
-    genuinely separate draws; and *paired* across the two triggers within a
-    regime, because both triggers scored the same rollouts. Breaking that
+    Trajectory resampling is *paired* across the two triggers within a
+    condition, because both triggers scored the same rollouts. Breaking that
     pairing would discard the fact that the comparison is matched and would
     inflate the interval on the difference.
+
+    Across conditions the treatment depends on what varies:
+
+    - ``shared_trajectories=False`` (default): the two conditions are different
+      *regimes*, i.e. genuinely separate draws of trajectories, so their
+      indices are resampled independently.
+    - ``shared_trajectories=True``: the two conditions are two *architectures*
+      evaluated on the identical trajectory set. Then the resample must be
+      shared, because the comparison is matched on trajectories just as it is
+      matched on triggers. Resampling independently would throw that pairing
+      away and widen the interval for no reason. Onsets may still differ
+      between the two conditions -- different surrogates fail at different
+      steps on the same ground truth -- which is handled, since each
+      ``TriggerStats`` carries its own onsets.
 
     Also returns a two-sided bootstrap p-value: twice the smaller tail mass on
     either side of zero, which is the usual percentile-bootstrap analogue of a
@@ -313,6 +327,12 @@ def bootstrap_reversal(
         raise ValueError(
             "paired bootstrap requires both triggers to be scored on the same "
             "trajectories within each regime"
+        )
+
+    if shared_trajectories and n_r1 != n_r2:
+        raise ValueError(
+            "shared_trajectories requires both conditions to cover the same "
+            f"trajectory set, got {n_r1} and {n_r2}"
         )
 
     def _rates(idx_null: np.ndarray, idx_r1: np.ndarray, idx_r2: np.ndarray):
@@ -336,7 +356,7 @@ def bootstrap_reversal(
     for b in range(n_boot):
         idx_null = rng.integers(0, n_null, n_null)
         idx_r1 = rng.integers(0, n_r1, n_r1)
-        idx_r2 = rng.integers(0, n_r2, n_r2)
+        idx_r2 = idx_r1 if shared_trajectories else rng.integers(0, n_r2, n_r2)
         ra1, rb1, ra2, rb2 = _rates(idx_null, idx_r1, idx_r2)
         d1[b] = ra1 - rb1
         d2[b] = ra2 - rb2
