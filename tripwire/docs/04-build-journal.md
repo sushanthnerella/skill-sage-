@@ -206,7 +206,55 @@ sample. Recorded as an open item rather than quietly smoothed over.
   step, surrogate **5.8 ms** — a **6.2× speedup**, confirming the premise that
   makes surrogates interesting at all.
 
-## 10. Open items
+## 10. Adding confidence intervals — which changed two readings
+
+The reversal between failure modes was the project's most interesting claim and
+rested on 16 trajectories per regime with no interval at all. Three things came
+out of testing it properly.
+
+**First, the sample size was indefensible.** A bootstrap interval on a
+detection rate at n = 16 spans **0.50** — half the possible range. No claim
+survives that. Test splits were enlarged to 48 per regime (about 8 minutes of
+generation, 45 minutes of rollout).
+
+**Second, the claim had to be tested as an interaction, not two comparisons.**
+Under the correlation onset rule the result is:
+
+```
+d1 (R2)  = -0.083 [-0.354, +0.458]    includes zero
+d2 (R3)  = +0.875 [+0.771, +1.000]    excludes zero
+reversal = -0.958 [-1.229, -0.500]    p = 0.0
+```
+
+Reading the two arms separately would have concluded "no significant difference
+on R2, therefore no reversal." That is wrong: the interaction is decisive. The
+paired design — both triggers scored on identical rollouts — gives the
+*difference* a tighter interval than either rate has alone. This case was
+anticipated in the module design and then actually occurred, which is the best
+possible argument for having built the test that way.
+
+**Third, the intervals changed a reading rather than merely adding error bars.**
+`ensemble_spread` on R2 is **0.688 [0.104, 0.938]** — nearly the whole range.
+Its threshold is unstable under resampling of the null set, so its apparent
+strength on R2 is not dependable. The point estimate concealed that entirely.
+
+A subtler bug surfaced while writing up. The bootstrap initially calibrated on
+all 160 nulls while `run_benchmark.py` uses the first 80 (holding 80 back to
+measure false-alarm rate honestly). The two then reported **different values for
+the same statistic** — 0.23 versus 0.69 for `ensemble_spread` — with nothing in
+either output to say which was which. The bootstrap now matches the benchmark's
+calibration half by default. Worth recording because it was not a crash or a
+wrong formula: both numbers were correctly computed answers to slightly
+different questions, which is the kind of discrepancy that survives review.
+
+Validation for the new code is 12/12, and the two checks that matter are the
+negative ones: the fast path reproduces the slow reference **exactly**
+(0.00e+00), and the reversal test does **not** fire on data built to contain no
+reversal (p = 0.883), at a measured 2.5% false-positive rate against a nominal
+5%. A test that finds structure in noise would be worse than no test, since the
+entire point of adding intervals was to stop trusting point estimates.
+
+## 11. Open items
 
 - Only one PDE. Extending to Burgers and Kuramoto-Sivashinsky would span the
   diffusive → chaotic axis; APEBench is the natural vehicle, since like this

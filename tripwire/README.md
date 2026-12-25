@@ -153,6 +153,15 @@ hour on 4 cores.
 cd tripwire && pip install -r requirements.txt
 ```
 
+Everything at once — about 1h45m on 4 cores, resuming any stage whose output
+already exists:
+
+```bash
+./run_all.sh
+```
+
+Or stage by stage:
+
 ```bash
 PYTHONPATH=src python3 tests/test_solver.py
 ```
@@ -234,6 +243,7 @@ tripwire/
 │   ├── triggers.py    the seven detectors, one streaming interface
 │   ├── metrics.py     calibration, lead time, AUROC/AP
 │   └── bootstrap.py   confidence intervals, reversal interaction test
+├── run_all.sh         reproduce everything end to end
 ├── experiments/       benchmark runner, bootstrap analysis, figures
 ├── tests/             physics, metric and bootstrap validation
 └── docs/
@@ -242,7 +252,8 @@ tripwire/
     ├── 02-physics-primer.md      the fluid dynamics, from scratch
     ├── 03-dataset-access-log.md  host reachability, why self-generated
     ├── 04-build-journal.md       every step, including dead ends
-    └── 05-results.md             full results and limitations
+    ├── 05-results.md             full results and limitations
+    └── 06-bibliography.md        sources, with verification level per citation
 ```
 
 Unrelated to the `FORGE-3D` forensic-reconstruction design on `main`; that

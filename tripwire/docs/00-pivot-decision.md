@@ -118,7 +118,7 @@ than full-text reads, and should be re-checked against the PDFs before being
 cited in a submission.
 
 Citations in §2.2 that were **not** individually re-verified are marked as such
-in `docs/04-bibliography.md`. Treat them as leads, not as established facts.
+in `docs/06-bibliography.md`. Treat them as leads, not as established facts.
 
 ---
 
