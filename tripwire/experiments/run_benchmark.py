@@ -222,6 +222,28 @@ def run(args: argparse.Namespace) -> dict:
     out_path.write_text(json.dumps(output, indent=2))
     print(f"[bench] results written to {out_path}")
 
+    # Dump the raw per-trajectory score series alongside the summary. Rolling
+    # out is the expensive part of this pipeline and the bootstrap analysis
+    # needs only these arrays, so saving them lets interval estimation be
+    # re-run in seconds -- and lets anyone re-analyse the same rollouts under a
+    # different false-alarm budget or onset rule without touching the surrogate.
+    raw_path = out_path.with_name("rollouts.npz")
+    raw: dict[str, np.ndarray] = {}
+    for split in all_splits:
+        for trig in triggers:
+            raw[f"{split}/scores/{trig.name}"] = np.stack(
+                [r.trigger_scores[trig.name] for r in rollouts[split]]
+            )
+        raw[f"{split}/onset_l2"] = np.array(onsets[split]["l2"])
+        raw[f"{split}/onset_corr"] = np.array(onsets[split]["corr"])
+        raw[f"{split}/errors"] = np.stack([r.errors for r in rollouts[split]])
+        raw[f"{split}/correlations"] = np.stack(
+            [r.correlations for r in rollouts[split]]
+        )
+    np.savez_compressed(raw_path, **raw)
+    print(f"[bench] raw rollout scores written to {raw_path} "
+          f"({raw_path.stat().st_size / 1e6:.1f} MB)")
+
     # Console summary of the headline table.
     headline = f"corr/test_R2/far{args.fars[0]}"
     if headline in output["evaluations"]:

@@ -132,9 +132,14 @@ SPLIT_PLAN: dict[str, tuple[str, int]] = {
     "train": ("R1", 32),
     "val": ("R1", 8),
     "calib": ("R1", 160),
-    "test_R1": ("R1", 16),
-    "test_R2": ("R2", 16),
-    "test_R3": ("R3", 16),
+    # Test splits are sized for *interval estimation*, not point estimates.
+    # With 16 trajectories a detection rate moves in steps of 6.25% and a
+    # bootstrap interval on the difference between two regimes is far too wide
+    # to say anything. 48 per regime puts the granularity near 2% and makes the
+    # reversal claim testable rather than merely visible.
+    "test_R1": ("R1", 48),
+    "test_R2": ("R2", 48),
+    "test_R3": ("R3", 48),
 }
 
 
